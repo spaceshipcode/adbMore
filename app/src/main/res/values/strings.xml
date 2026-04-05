@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">adbMore</string>
-    <string name="subtitle">Secure ADB Connection Simulator</string>
+    <string name="subtitle">Secure ADB Connection</string>
     <string name="authorized_ip_label">Authorized Computer IP Addresses</string>
     <string name="ip_hint">100.142.156.196</string>
     <string name="save_button">Save</string>
