@@ -333,26 +333,25 @@ class MainActivity : AppCompatActivity() {
             ).show()
             return
         }
-        
-        // Root kontrolü
-        lifecycleScope.launch {
-            val hasRoot = rootExecutor.checkRootAccess()
-            if (!hasRoot) {
-                showRootWarningNotification()
-                Toast.makeText(
-                    this@MainActivity,
-                    "Root erişimi gerekli!",
-                    Toast.LENGTH_SHORT
-                ).show()
-                return@launch
-            }
-        }
 
         lifecycleScope.launch {
             // UI'yi güncelle
             setButtonsEnabled(false)
             
             try {
+                // Önce root kontrolü yap
+                val hasRoot = rootExecutor.checkRootAccess()
+                if (!hasRoot) {
+                    showRootWarningNotification()
+                    Toast.makeText(
+                        this@MainActivity,
+                        "Root erişimi gerekli!",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    setButtonsEnabled(true)
+                    return@launch
+                }
+                
                 // Seçili ağ arayüzünü al
                 val networkInterface = prefsManager.getNetworkInterface()
                 
