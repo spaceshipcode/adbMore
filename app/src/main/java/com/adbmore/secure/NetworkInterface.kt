@@ -1,12 +1,12 @@
 package com.adbmore.secure
 
 /**
- * NetworkInterface - Ağ arayüzü bilgilerini tutan data class
+ * NetworkInterface - Network interface bilgilerini tutan data class
  */
 data class NetworkInterface(
     val name: String,           // Arayüz adı (örn: tun0, wlan0)
     val displayName: String,    // Görünen ad (örn: Tailscale, Wi-Fi)
-    val ipAddress: String?,     // IP adresi (varsa)
+    val ipAddress: String?,     // IP address (varsa)
     val isUp: Boolean           // Aktif mi?
 ) {
     companion object {

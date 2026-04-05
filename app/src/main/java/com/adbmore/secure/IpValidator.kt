@@ -5,11 +5,11 @@ import java.net.Inet6Address
 import java.net.InetAddress
 
 /**
- * IpValidator - Gelişmiş IP adresi validasyonu
+ * IpValidator - Gelişmiş IP address validasyonu
  */
 object IpValidator {
     
-    // Geçersiz IP adresleri
+    // Invalid IP adresleri
     private val INVALID_IPS = setOf(
         "0.0.0.0",
         "255.255.255.255",
@@ -115,7 +115,7 @@ object IpValidator {
     }
     
     /**
-     * IP adresini normalize eder (leading zero'ları kaldırır)
+     * IP addressni normalize eder (leading zero'ları kaldırır)
      */
     fun normalizeIp(ip: String): String {
         if (!isValidIpv4(ip)) return ip
@@ -126,7 +126,7 @@ object IpValidator {
     }
     
     /**
-     * IP adresi hakkında detaylı bilgi verir
+     * IP address hakkında detaylı bilgi verir
      */
     fun getIpInfo(ip: String): IpInfo {
         return IpInfo(
@@ -151,9 +151,9 @@ object IpValidator {
     ) {
         fun getDescription(): String {
             return when {
-                !isValid -> "Geçersiz IP adresi"
-                isTailscale -> "Tailscale VPN IP adresi"
-                isPrivate -> "Özel ağ IP adresi"
+                !isValid -> "Invalid IP address"
+                isTailscale -> "Tailscale VPN IP address"
+                isPrivate -> "Özel ağ IP address"
                 isCidr -> "CIDR notasyonu"
                 isIpv6 -> "IPv6 adresi"
                 isIpv4 -> "IPv4 adresi"

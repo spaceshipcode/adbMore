@@ -29,7 +29,7 @@ class NotificationHelper(private val context: Context) {
     }
     
     /**
-     * Bildirim kanalını oluşturur (Android 8.0+)
+     * Notification channelnı oluşturur (Android 8.0+)
      */
     private fun createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -58,7 +58,7 @@ class NotificationHelper(private val context: Context) {
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_shield)
             .setContentTitle("🛡️ adbMore Aktif")
-            .setContentText("$ipCount IP adresinden bağlantı kabul ediliyor ($networkInterface)")
+            .setContentText("$ipCount IP addressnden bağlantı kabul ediliyor ($networkInterface)")
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setContentIntent(pendingIntent)
             .setAutoCancel(false)
@@ -82,8 +82,8 @@ class NotificationHelper(private val context: Context) {
         
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_shield)
-            .setContentTitle("adbMore Durduruldu")
-            .setContentText("Güvenli ADB bağlantısı kapatıldı")
+            .setContentTitle("adbMore Stopuldu")
+            .setContentText("Secure ADB bağlantısı kapatıldı")
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
@@ -113,7 +113,7 @@ class NotificationHelper(private val context: Context) {
         val text = if (success) {
             "IP: $ipAddress bağlandı"
         } else {
-            "Yetkisiz bağlantı girişimi: $ipAddress"
+            "Unauthorized connection attempt: $ipAddress"
         }
         
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
@@ -129,7 +129,7 @@ class NotificationHelper(private val context: Context) {
     }
     
     /**
-     * Uyarı bildirimi
+     * Warning bildirimi
      */
     fun showWarningNotification(title: String, message: String) {
         val intent = Intent(context, MainActivity::class.java)

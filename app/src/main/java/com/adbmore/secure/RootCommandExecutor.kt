@@ -5,8 +5,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * RootCommandExecutor - Root komutlarını yürüten sınıf
- * LibSU kütüphanesi kullanarak root işlemlerini gerçekleştirir
+ * RootCommandExecutor - Class that executes root commands
+ * Performs root operations using the LibSU library
  */
 class RootCommandExecutor {
 
@@ -14,7 +14,7 @@ class RootCommandExecutor {
         private const val ADB_PORT = "5555"
         
         init {
-            // LibSU'yu yapılandır
+            // Configure LibSU
             Shell.enableVerboseLogging = false
             Shell.setDefaultBuilder(
                 Shell.Builder.create()
@@ -24,11 +24,11 @@ class RootCommandExecutor {
         }
     }
     
-    // Rollback için önceki kuralları sakla
+    // Store previous rules for rollback
     private var previousRules: List<String> = emptyList()
 
     /**
-     * Root erişiminin olup olmadığını kontrol eder
+     * Checks if root access is available
      */
     suspend fun checkRootAccess(): Boolean = withContext(Dispatchers.IO) {
         try {
@@ -39,11 +39,11 @@ class RootCommandExecutor {
     }
 
     /**
-     * Sistemdeki tüm ağ arayüzlerini algılar
+     * Detects all network interfaces in the system
      */
     suspend fun detectNetworkInterfaces(): List<NetworkInterface> = withContext(Dispatchers.IO) {
         try {
-            // ip addr komutu ile tüm arayüzleri listele
+            // List all interfaces with the ip addr command
             val result = Shell.cmd("ip addr show").exec()
             
             if (!result.isSuccess) {
@@ -56,9 +56,9 @@ class RootCommandExecutor {
             var isUp = false
             
             result.out.forEach { line ->
-                // Yeni arayüz başlangıcı (örn: "2: wlan0: <BROADCAST,MULTICAST,UP>")
+                // New interface start (e.g.: "2: wlan0: <BROADCAST,MULTICAST,UP>")
                 if (line.matches(Regex("^\\d+:\\s+\\S+:.*"))) {
-                    // Önceki arayüzü kaydet
+                    // Save previous interface
                     if (currentInterface != null && currentInterface != "lo") {
                         val type = NetworkInterface.getInterfaceType(currentInterface!!)
                         val displayName = NetworkInterface.createDisplayName(
@@ -76,7 +76,7 @@ class RootCommandExecutor {
                         )
                     }
                     
-                    // Yeni arayüz bilgilerini al
+                    // Get new interface info
                     val parts = line.split(":", limit = 3)
                     if (parts.size >= 2) {
                         currentInterface = parts[1].trim()
@@ -84,7 +84,7 @@ class RootCommandExecutor {
                         currentIp = null
                     }
                 }
-                // IP adresi satırı (örn: "    inet 192.168.1.100/24")
+                // IP address line (e.g.: "    inet 192.168.1.100/24")
                 else if (line.trim().startsWith("inet ") && !line.contains("127.0.0.1")) {
                     val ipMatch = Regex("inet\\s+(\\d+\\.\\d+\\.\\d+\\.\\d+)").find(line)
                     if (ipMatch != null) {
@@ -93,7 +93,7 @@ class RootCommandExecutor {
                 }
             }
             
-            // Son arayüzü kaydet
+            // Save last interface
             if (currentInterface != null && currentInterface != "lo") {
                 val type = NetworkInterface.getInterfaceType(currentInterface!!)
                 val displayName = NetworkInterface.createDisplayName(
@@ -111,7 +111,7 @@ class RootCommandExecutor {
                 )
             }
             
-            // Sadece aktif arayüzleri döndür, loopback hariç
+            // Return only active interfaces, excluding loopback
             interfaces.filter { it.isUp && it.name != "lo" }
         } catch (e: Exception) {
             emptyList()
@@ -119,10 +119,10 @@ class RootCommandExecutor {
     }
 
     /**
-     * Güvenli ADB'yi başlatır (tek IP - geriye dönük uyumluluk)
-     * @param authorizedIp İzin verilen IP adresi
-     * @param networkInterface Ağ arayüzü (varsayılan: tun0)
-     * @return Komut çıktısı
+     * Starts Secure ADB (single IP - backward compatibility)
+     * @param authorizedIp Authorized IP address
+     * @param networkInterface Network interface (default: tun0)
+     * @return Command output
      */
     suspend fun startSecureAdb(
         authorizedIp: String,
@@ -132,10 +132,10 @@ class RootCommandExecutor {
     }
 
     /**
-     * Güvenli ADB'yi başlatır (çoklu IP)
-     * @param authorizedIps İzin verilen IP adresleri listesi
-     * @param networkInterface Ağ arayüzü (tun0, wlan0, rmnet_data0)
-     * @return Komut çıktısı
+     * Starts Secure ADB (multiple IPs)
+     * @param authorizedIps List of authorized IP addresses
+     * @param networkInterface Network interface (tun0, wlan0, rmnet_data0)
+     * @return Command output
      */
     suspend fun startSecureAdb(
         authorizedIps: List<String>,
@@ -144,85 +144,85 @@ class RootCommandExecutor {
         try {
             AdbLogger.i("Starting Secure ADB with ${authorizedIps.size} authorized IPs on interface: $networkInterface")
             
-            // Mevcut kuralları yedekle (rollback için)
+            // Backup current rules (for rollback)
             previousRules = getCurrentFirewallRules()
             
             val commands = mutableListOf<String>()
             
-            // 0. ÖNEMLİ: ADB'yi ÖNCE kapat (port kapalıyken kuralları uygula)
+            // 0. IMPORTANT: Stop ADB FIRST (apply rules while port is closed)
             commands.add("# CRITICAL: Stop ADB FIRST (close port before applying rules)")
             commands.add("setprop service.adb.tcp.port -1")
             commands.add("stop adbd")
             
-            // 1. Güvenlik Duvarını Yapılandırma - Temizlik (tüm eski kuralları sil)
+            // 1. Configure Firewall - Cleanup (delete all old rules)
             commands.add("# Configure Firewall (iptables) - Clean up old rules")
             
-            // INPUT chain temizliği
+            // INPUT chain cleanup
             commands.add("iptables -D INPUT ! -i $networkInterface -p tcp --dport $ADB_PORT -j DROP 2>/dev/null || true")
             commands.add("iptables -S INPUT | grep \"dport $ADB_PORT\" | grep ACCEPT | sed 's/-A/-D/' | xargs -r -L1 iptables 2>/dev/null || true")
             commands.add("iptables -D INPUT -p tcp --dport $ADB_PORT -j DROP 2>/dev/null || true")
             
-            // OUTPUT chain temizliği (Tailscale bypass önleme)
+            // OUTPUT chain cleanup (Tailscale bypass prevention)
             commands.add("iptables -S OUTPUT | grep \"dport $ADB_PORT\" | sed 's/-A/-D/' | xargs -r -L1 iptables 2>/dev/null || true")
             
-            // FORWARD chain temizliği (NAT bypass önleme)
+            // FORWARD chain cleanup (NAT bypass prevention)
             commands.add("iptables -S FORWARD | grep \"dport $ADB_PORT\" | sed 's/-A/-D/' | xargs -r -L1 iptables 2>/dev/null || true")
             
-            // NAT table temizliği (PREROUTING/POSTROUTING)
+            // NAT table cleanup (PREROUTING/POSTROUTING)
             commands.add("iptables -t nat -S PREROUTING | grep \"dport $ADB_PORT\" | sed 's/-A/-D/' | xargs -r -L1 iptables -t nat 2>/dev/null || true")
             commands.add("iptables -t nat -S POSTROUTING | grep \"dport $ADB_PORT\" | sed 's/-A/-D/' | xargs -r -L1 iptables -t nat 2>/dev/null || true")
             
-            // 2. Zırhı Kuşanma - Güvenlik Kuralları (port kapalıyken)
+            // 2. Armoring - Security Rules (while port is closed)
             commands.add("# Apply Security Rules WHILE port is CLOSED (interface: $networkInterface)")
             
-            // ÖNCE: Yetkili IP'ler için ACCEPT kuralları (öncelik yüksek)
+            // FIRST: ACCEPT rules for authorized IPs (high priority)
             authorizedIps.forEach { ip ->
-                // CIDR notasyonu yoksa /32 ekle (tek IP)
+                // Add /32 if no CIDR notation (single IP)
                 val ipWithCidr = if (ip.contains("/")) ip else "$ip/32"
                 commands.add("iptables -I INPUT 1 -i $networkInterface -p tcp -s $ipWithCidr --dport $ADB_PORT -j ACCEPT")
                 AdbLogger.logFirewall("ADD_RULE", "Allow $ipWithCidr on $networkInterface:$ADB_PORT")
             }
             
-            // SONRA: Diğer interface'lerden DROP (INPUT)
+            // THEN: DROP from other interfaces (INPUT)
             commands.add("iptables -A INPUT ! -i $networkInterface -p tcp --dport $ADB_PORT -j DROP")
             
-            // KRİTİK: FORWARD chain'i blokla (NAT/VPN bypass önleme)
+            // CRITICAL: Block FORWARD chain (NAT/VPN bypass prevention)
             commands.add("iptables -I FORWARD 1 -p tcp --dport $ADB_PORT -j DROP")
             
-            // KRİTİK: NAT table'da PREROUTING blokla (port forwarding önleme)
+            // CRITICAL: Block PREROUTING in NAT table (port forwarding prevention)
             commands.add("iptables -t nat -I PREROUTING 1 -p tcp --dport $ADB_PORT -j RETURN")
             
-            // EN SON: Genel DROP (fallback)
+            // LAST: General DROP (fallback)
             commands.add("iptables -A INPUT -p tcp --dport $ADB_PORT -j DROP")
             
-            // 3. ADB Hizmetini Tetikleme (kurallar hazır, şimdi portu aç)
+            // 3. Trigger ADB Service (rules ready, now open the port)
             commands.add("# Start ADB Service (NOW safe to open port)")
             commands.add("setprop service.adb.tcp.port $ADB_PORT")
             commands.add("start adbd")
             
-            // 4. Kısa bir bekleme (ADB'nin başlaması için)
+            // 4. A short wait (for ADB to start)
             commands.add("sleep 1")
             
             val result = executeCommands(commands)
             
-            // Kuralların doğru uygulandığını kontrol et
+            // Check if rules are applied correctly
             if (result.success) {
                 val verificationResult = verifyFirewallRules(authorizedIps, networkInterface)
                 if (!verificationResult.success) {
                     AdbLogger.e("Firewall rules verification failed: ${verificationResult.error}")
-                    // Rollback yap
+                    // Perform rollback
                     rollbackFirewallRules()
                     return@withContext CommandResult(
                         success = false,
                         output = result.output,
-                        error = "Güvenlik duvarı kuralları doğrulanamadı: ${verificationResult.error}",
+                        error = "Firewall rules could not be verified: ${verificationResult.error}",
                         commands = commands
                     )
                 }
                 AdbLogger.i("Secure ADB started successfully")
             } else {
                 AdbLogger.e("Failed to start Secure ADB: ${result.error}")
-                // Rollback yap
+                // Perform rollback
                 rollbackFirewallRules()
             }
             
@@ -233,15 +233,15 @@ class RootCommandExecutor {
             CommandResult(
                 success = false,
                 output = "",
-                error = "Hata: ${e.message}",
+                error = "Error: ${e.message}",
                 commands = emptyList()
             )
         }
     }
 
     /**
-     * Güvenli ADB'yi durdurur
-     * @return Komut çıktısı
+     * Stops Secure ADB
+     * @return Command output
      */
     suspend fun stopSecureAdb(): CommandResult = withContext(Dispatchers.IO) {
         try {
@@ -249,18 +249,18 @@ class RootCommandExecutor {
             
             val commands = mutableListOf<String>()
             
-            // 1. TCP portunu devre dışı bırak
+            // 1. Disable TCP port
             commands.add("# Disable TCP port")
             commands.add("setprop service.adb.tcp.port -1")
             
-            // 2. ADB'yi durdur (port kapanır)
+            // 2. Stop ADB (port closes)
             commands.add("# Stop ADB (port closes)")
             commands.add("stop adbd")
             
-            // 3. Güvenlik Duvarını Kaldır (port kapalıyken güvenli)
+            // 3. Remove Firewall (secure while port is closed)
             commands.add("# Remove Firewall Rules (safe while port is closed)")
             
-            // INPUT chain temizliği
+            // INPUT chain cleanup
             commands.add("iptables -S INPUT | grep \"dport $ADB_PORT\" | sed 's/-A/-D/' | xargs -r -L1 iptables 2>/dev/null || true")
             
             // OUTPUT chain temizliği
@@ -273,7 +273,7 @@ class RootCommandExecutor {
             commands.add("iptables -t nat -S PREROUTING | grep \"dport $ADB_PORT\" | sed 's/-A/-D/' | xargs -r -L1 iptables -t nat 2>/dev/null || true")
             commands.add("iptables -t nat -S POSTROUTING | grep \"dport $ADB_PORT\" | sed 's/-A/-D/' | xargs -r -L1 iptables -t nat 2>/dev/null || true")
             
-            // 4. ADB'yi yeniden başlat (artık sadece USB modunda)
+            // 4. Restart ADB (now USB-only mode)
             commands.add("# Restart ADB (USB only mode)")
             commands.add("start adbd")
             
@@ -292,14 +292,14 @@ class RootCommandExecutor {
             CommandResult(
                 success = false,
                 output = "",
-                error = "Hata: ${e.message}",
+                error = "Error: ${e.message}",
                 commands = emptyList()
             )
         }
     }
 
     /**
-     * Komutları çalıştırır ve sonucu döndürür
+     * Executes commands and returns the result
      */
     fun executeCommands(commands: List<String>): CommandResult {
         return try {
@@ -322,14 +322,14 @@ class RootCommandExecutor {
     }
 
     /**
-     * Terminal çıktısı için formatlanmış komutları döndürür
+     * Returns formatted commands for terminal output
      */
     fun getFormattedCommands(commands: List<String>): String {
         return commands.joinToString("\n") { "$ $it" }
     }
     
     /**
-     * Mevcut iptables kurallarını getirir
+     * Gets current iptables rules
      */
     private suspend fun getCurrentFirewallRules(): List<String> = withContext(Dispatchers.IO) {
         try {
@@ -346,7 +346,7 @@ class RootCommandExecutor {
     }
     
     /**
-     * Güvenlik duvarı kurallarını doğrular
+     * Verifies firewall rules
      */
     private suspend fun verifyFirewallRules(
         authorizedIps: List<String>,
@@ -355,7 +355,7 @@ class RootCommandExecutor {
         try {
             val currentRules = getCurrentFirewallRules()
             
-            // Beklenen kurallar
+            // Expected rules
             val expectedRules = mutableListOf<String>()
             expectedRules.add("-A INPUT ! -i $networkInterface -p tcp -m tcp --dport $ADB_PORT -j DROP")
             authorizedIps.forEach { ip ->
@@ -363,7 +363,7 @@ class RootCommandExecutor {
             }
             expectedRules.add("-A INPUT -p tcp -m tcp --dport $ADB_PORT -j DROP")
             
-            // Kuralları kontrol et
+            // Check the rules
             val missingRules = mutableListOf<String>()
             expectedRules.forEach { expected ->
                 val found = currentRules.any { current ->
@@ -380,14 +380,14 @@ class RootCommandExecutor {
                 CommandResult(
                     success = false,
                     output = "",
-                    error = "Eksik güvenlik duvarı kuralları: ${missingRules.joinToString(", ")}",
+                    error = "Missing firewall rules: ${missingRules.joinToString(", ")}",
                     commands = emptyList()
                 )
             } else {
                 AdbLogger.i("All firewall rules verified successfully")
                 CommandResult(
                     success = true,
-                    output = "Tüm güvenlik duvarı kuralları doğrulandı",
+                    output = "All firewall rules verified",
                     error = "",
                     commands = emptyList()
                 )
@@ -397,27 +397,27 @@ class RootCommandExecutor {
             CommandResult(
                 success = false,
                 output = "",
-                error = "Doğrulama hatası: ${e.message}",
+                error = "Verification error: ${e.message}",
                 commands = emptyList()
             )
         }
     }
     
     /**
-     * Güvenlik duvarı kurallarını geri alır (rollback)
+     * Rolls back firewall rules (rollback)
      */
     private suspend fun rollbackFirewallRules() = withContext(Dispatchers.IO) {
         try {
             AdbLogger.w("Rolling back firewall rules")
             
-            // Tüm ADB kurallarını kaldır
+            // Remove all ADB rules
             val cleanupCommands = listOf(
                 "iptables -S INPUT | grep \"dport $ADB_PORT\" | sed 's/-A/-D/' | xargs -r -L1 iptables 2>/dev/null || true"
             )
             
             executeCommands(cleanupCommands)
             
-            // Önceki kuralları geri yükle (eğer varsa)
+            // Restore previous rules (if any)
             if (previousRules.isNotEmpty()) {
                 val restoreCommands = previousRules.map { rule ->
                     rule.replace("-A", "iptables -A")
@@ -432,7 +432,7 @@ class RootCommandExecutor {
 }
 
 /**
- * Komut sonucu veri sınıfı
+ * Command result data class
  */
 data class CommandResult(
     val success: Boolean,

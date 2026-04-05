@@ -57,8 +57,8 @@ data class ConnectionLog(
          */
         fun getActionDescription(action: ConnectionAction): String {
             return when (action) {
-                ConnectionAction.ADB_STARTED -> "ADB Başlatıldı"
-                ConnectionAction.ADB_STOPPED -> "ADB Durduruldu"
+                ConnectionAction.ADB_STARTED -> "ADB Startıldı"
+                ConnectionAction.ADB_STOPPED -> "ADB Stopuldu"
                 ConnectionAction.CONNECTION_ATTEMPT -> "Bağlantı Girişimi"
                 ConnectionAction.UNAUTHORIZED_ATTEMPT -> "Yetkisiz Bağlantı Girişimi"
                 ConnectionAction.FIREWALL_RULE_APPLIED -> "Güvenlik Duvarı Kuralı Uygulandı"

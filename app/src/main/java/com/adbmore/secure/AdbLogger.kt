@@ -66,7 +66,7 @@ object AdbLogger {
     }
     
     /**
-     * Bağlantı logu
+     * Connection log
      */
     fun logConnection(ip: String, action: String, success: Boolean) {
         val status = if (success) "ALLOWED" else "DENIED"

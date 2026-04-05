@@ -40,7 +40,7 @@ class PreferencesManager(context: Context) {
         private const val KEY_DEBUG_MODE = "debug_mode"
         private const val MAX_LOGS = 100  // Maksimum log sayısı
         
-        // Ağ arayüzü sabitleri
+        // Network interface sabitleri
         const val INTERFACE_TAILSCALE = "tun0"
         const val INTERFACE_WIFI = "wlan0"
         const val INTERFACE_MOBILE = "rmnet_data0"
@@ -70,7 +70,7 @@ class PreferencesManager(context: Context) {
             }
         }
         
-        // Geriye dönük uyumluluk - eski tek IP formatını kontrol et
+        // Backward compatibility - eski tek IP formatını kontrol et
         val legacyIp = prefs.getString(KEY_AUTHORIZED_IP, "")
         return if (!legacyIp.isNullOrEmpty()) {
             listOf(legacyIp)
@@ -80,7 +80,7 @@ class PreferencesManager(context: Context) {
     }
 
     /**
-     * Yeni IP adresi ekler
+     * Yeni IP address ekler
      */
     fun addAuthorizedIp(ip: String): Boolean {
         if (!isValidIp(ip)) return false
@@ -94,7 +94,7 @@ class PreferencesManager(context: Context) {
     }
 
     /**
-     * IP adresini siler
+     * IP addressni siler
      */
     fun removeAuthorizedIp(ip: String) {
         val currentIps = getAuthorizedIps().toMutableList()
@@ -103,7 +103,7 @@ class PreferencesManager(context: Context) {
     }
 
     /**
-     * İzin verilen IP adresini kaydeder (Legacy - geriye dönük uyumluluk)
+     * Saves authorized IP address (Legacy - backward compatibility)
      */
     @Deprecated("Use saveAuthorizedIps() instead")
     fun saveAuthorizedIp(ip: String) {
@@ -111,7 +111,7 @@ class PreferencesManager(context: Context) {
     }
 
     /**
-     * Kaydedilmiş IP adresini getirir (Legacy - geriye dönük uyumluluk)
+     * Gets saved IP address (Legacy - backward compatibility)
      */
     @Deprecated("Use getAuthorizedIps() instead")
     fun getAuthorizedIp(): String {
@@ -133,43 +133,43 @@ class PreferencesManager(context: Context) {
     }
 
     /**
-     * Seçili ağ arayüzünü kaydeder
+     * Saves selected network interface
      */
     fun saveNetworkInterface(interfaceName: String) {
         prefs.edit().putString(KEY_NETWORK_INTERFACE, interfaceName).apply()
     }
 
     /**
-     * Seçili ağ arayüzünü getirir (varsayılan: Tailscale)
+     * Gets selected network interface (default: Tailscale)
      */
     fun getNetworkInterface(): String {
         return prefs.getString(KEY_NETWORK_INTERFACE, INTERFACE_TAILSCALE) ?: INTERFACE_TAILSCALE
     }
 
     /**
-     * IP adresinin geçerli olup olmadığını kontrol eder (Gelişmiş validasyon)
+     * Checks if IP address is valid (Advanced validation)
      */
     fun isValidIp(ip: String): Boolean {
         return IpValidator.isValidIp(ip)
     }
     
     /**
-     * IP adresi hakkında detaylı bilgi
+     * Detailed information about IP address
      */
     fun getIpInfo(ip: String): IpValidator.IpInfo {
         return IpValidator.getIpInfo(ip)
     }
     
-    // ===== Connection Log Yönetimi =====
+    // ===== Connection Log Management =====
     
     /**
-     * Bağlantı logu ekler
+     * Adds connection log
      */
     fun addConnectionLog(log: ConnectionLog) {
         val logs = getConnectionLogs().toMutableList()
-        logs.add(0, log)  // En yenisi başta
+        logs.add(0, log)  // Newest first
         
-        // Maksimum log sayısını aşarsa eski logları sil
+        // Delete old logs if maximum log count is exceeded
         if (logs.size > MAX_LOGS) {
             logs.subList(MAX_LOGS, logs.size).clear()
         }
@@ -178,7 +178,7 @@ class PreferencesManager(context: Context) {
     }
     
     /**
-     * Tüm bağlantı loglarını getirir
+     * Gets all connection logs
      */
     fun getConnectionLogs(): List<ConnectionLog> {
         val json = prefs.getString(KEY_CONNECTION_LOGS, null) ?: return emptyList()
@@ -186,7 +186,7 @@ class PreferencesManager(context: Context) {
     }
     
     /**
-     * Bağlantı loglarını kaydeder
+     * Saves connection logs
      */
     private fun saveConnectionLogs(logs: List<ConnectionLog>) {
         val json = ConnectionLog.toJson(logs)
@@ -194,7 +194,7 @@ class PreferencesManager(context: Context) {
     }
     
     /**
-     * Tüm logları temizler
+     * Clears all logs
      */
     fun clearConnectionLogs() {
         prefs.edit().remove(KEY_CONNECTION_LOGS).apply()

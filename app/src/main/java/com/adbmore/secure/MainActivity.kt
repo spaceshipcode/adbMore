@@ -18,7 +18,7 @@ import com.adbmore.secure.databinding.ActivityMainBinding
 import kotlinx.coroutines.launch
 
 /**
- * MainActivity - adbMore uygulamasının ana aktivitesi
+ * MainActivity - Main activity of the adbMore application
  */
 class MainActivity : AppCompatActivity() {
 
@@ -36,35 +36,35 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // Yöneticileri başlat
+        // Initialize managers
         prefsManager = PreferencesManager(this)
         rootExecutor = RootCommandExecutor()
         notificationHelper = NotificationHelper(this)
         
-        // Bağlantı izleyiciyi başlat
+        // Initialize connection monitor
         connectionMonitor = AdbConnectionMonitor(this) { ip, isConnected ->
             handleConnectionChange(ip, isConnected)
         }
         
-        // Debug modunu ayarla
+        // Set debug mode
         AdbLogger.setDebugMode(prefsManager.isDebugMode())
 
-        // Root erişimini kontrol et
+        // Check root access
         checkRootAccess()
 
-        // Ağ arayüzlerini algıla
+        // Detect network interfaces
         detectNetworkInterfaces()
 
-        // UI'yi başlat
+        // Initialize UI
         setupUI()
         loadSavedState()
         
-        // Bildirim izni iste (Android 13+)
+        // Request notification permission (Android 13+)
         requestNotificationPermission()
     }
 
     /**
-     * Root erişimini kontrol eder
+     * Checks root access
      */
     private fun checkRootAccess() {
         lifecycleScope.launch {
@@ -78,7 +78,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * Ağ arayüzlerini algılar
+     * Detect network interfacesr
      */
     private fun detectNetworkInterfaces() {
         lifecycleScope.launch {
@@ -88,7 +88,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * Ağ arayüzü RadioButton'larını dinamik oluşturur
+     * Dynamically creates network interface RadioButtons
      */
     private fun setupNetworkInterfaceRadioButtons() {
         binding.networkInterfaceGroup.removeAllViews()
@@ -130,7 +130,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * UI bileşenlerini ayarlar
+     * Sets up UI components
      */
     private fun setupUI() {
         // RecyclerView setup
@@ -142,12 +142,12 @@ class MainActivity : AppCompatActivity() {
             adapter = ipAdapter
         }
 
-        // IP ekleme butonu
+        // IP add button
         binding.addIpButton.setOnClickListener {
             addIpAddress()
         }
 
-        // Ağ arayüzü seçimi (dinamik)
+        // Network interface selection (dynamic)
         binding.networkInterfaceGroup.setOnCheckedChangeListener { _, checkedId ->
             val selectedRadioButton = findViewById<RadioButton>(checkedId)
             val selectedInterface = selectedRadioButton?.tag as? String
@@ -155,7 +155,7 @@ class MainActivity : AppCompatActivity() {
             if (selectedInterface != null) {
                 prefsManager.saveNetworkInterface(selectedInterface)
                 
-                // Eğer ADB aktifse, yeni arayüzle yeniden başlat
+                // If ADB is active, restart with new interface
                 if (isAdbActive) {
                     lifecycleScope.launch {
                         startSecureAdb()
@@ -164,7 +164,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // Ana aksiyon butonu
+        // Main action button
         binding.mainActionButton.setOnClickListener {
             if (isAdbActive) {
                 stopSecureAdb()
@@ -173,12 +173,12 @@ class MainActivity : AppCompatActivity() {
             }
         }
         
-        // Ayarlar butonu
+        // Settings button
         binding.settingsButton.setOnClickListener {
             toggleDebugSection()
         }
         
-        // Debug butonları
+        // Debug buttons
         binding.testNotificationButton.setOnClickListener {
             testNotifications()
         }
@@ -200,32 +200,32 @@ class MainActivity : AppCompatActivity() {
             prefsManager.setDebugMode(isChecked)
             Toast.makeText(
                 this,
-                if (isChecked) "Debug mode açıldı" else "Debug mode kapatıldı",
+                if (isChecked) "Debug mode enabled" else "Debug mode disabled",
                 Toast.LENGTH_SHORT
             ).show()
         }
     }
 
     /**
-     * Kaydedilmiş durumu yükler
+     * Loads saved state
      */
     private fun loadSavedState() {
-        // Kaydedilmiş IP listesini yükle
+        // Load saved IP list
         val savedIps = prefsManager.getAuthorizedIps()
         ipAdapter.updateList(savedIps)
         
-        // IP listesi görünürlüğünü ayarla
+        // Set IP list visibility
         binding.ipListRecyclerView.visibility = if (savedIps.isEmpty()) View.GONE else View.VISIBLE
 
-        // Ağ arayüzü seçimi setupNetworkInterfaceRadioButtons() içinde yapılıyor
+        // Network interface selection is handled in setupNetworkInterfaceRadioButtons()
 
-        // Kaydedilmiş aktif durumu yükle
+        // Load saved active state
         isAdbActive = prefsManager.isAdbActive()
         updateUIState()
     }
 
     /**
-     * IP adresini ekler
+     * Adds an IP address
      */
     private fun addIpAddress() {
         val ip = binding.ipAddressInput.text.toString().trim()
@@ -241,7 +241,7 @@ class MainActivity : AppCompatActivity() {
             return
         }
         
-        // IP bilgisini göster
+        // Show IP info
         val ipInfo = prefsManager.getIpInfo(ip)
         AdbLogger.i("Adding IP: $ip (${ipInfo.getDescription()})")
 
@@ -257,7 +257,7 @@ class MainActivity : AppCompatActivity() {
                 Toast.LENGTH_SHORT
             ).show()
 
-            // Eğer ADB aktifse, yeni IP ile yeniden başlat
+            // If ADB is active, restart with new IP
             if (isAdbActive) {
                 lifecycleScope.launch {
                     stopSecureAdb()
@@ -274,7 +274,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * IP silme onay dialogu
+     * IP delete confirmation dialog
      */
     private fun showDeleteConfirmDialog(ip: String) {
         AlertDialog.Builder(this)
@@ -291,7 +291,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * IP adresini siler
+     * Deletes an IP address
      */
     private fun removeIpAddress(ip: String) {
         prefsManager.removeAuthorizedIp(ip)
@@ -306,7 +306,7 @@ class MainActivity : AppCompatActivity() {
             Toast.LENGTH_SHORT
         ).show()
 
-        // Eğer ADB aktifse ve IP kalmadıysa durdur
+        // If ADB is active and no IPs left, stop it
         if (isAdbActive) {
             if (remainingIps.isEmpty()) {
                 stopSecureAdb()
@@ -320,7 +320,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * Güvenli ADB'yi başlatır
+     * Starts secure ADB
      */
     private fun startSecureAdb() {
         val ips = prefsManager.getAuthorizedIps()
@@ -335,7 +335,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         lifecycleScope.launch {
-            // UI'yi güncelle
+            // Update UI
             setButtonsEnabled(false)
             
             try {
@@ -345,14 +345,14 @@ class MainActivity : AppCompatActivity() {
                     showRootWarningNotification()
                     Toast.makeText(
                         this@MainActivity,
-                        "Root erişimi gerekli!",
+                        "Root access required!",
                         Toast.LENGTH_SHORT
                     ).show()
                     setButtonsEnabled(true)
                     return@launch
                 }
                 
-                // Seçili ağ arayüzünü al
+                // Get selected network interface
                 val networkInterface = prefsManager.getNetworkInterface()
                 
                 AdbLogger.i("Starting ADB with ${ips.size} IPs on $networkInterface")
@@ -365,7 +365,7 @@ class MainActivity : AppCompatActivity() {
                     updateUIState()
                     updateTerminalOutput(result.commands)
                     
-                    // Connection log ekle
+                    // Add connection log
                     ips.forEach { ip ->
                         val log = ConnectionLog(
                             timestamp = System.currentTimeMillis(),
@@ -377,10 +377,10 @@ class MainActivity : AppCompatActivity() {
                         prefsManager.addConnectionLog(log)
                     }
                     
-                    // Bildirim göster
+                    // Show notification
                     notificationHelper.showAdbStartedNotification(ips.size, networkInterface)
                     
-                    // Bağlantı izlemeyi başlat
+                    // Start connection monitoring
                     connectionMonitor.startMonitoring()
                     
                     Toast.makeText(
@@ -391,7 +391,7 @@ class MainActivity : AppCompatActivity() {
                 } else {
                     AdbLogger.e("Failed to start ADB: ${result.error}")
                     
-                    // Hata logu ekle
+                    // Add error log
                     val log = ConnectionLog(
                         timestamp = System.currentTimeMillis(),
                         ipAddress = ips.joinToString(", "),
@@ -413,11 +413,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * Güvenli ADB'yi durdurur
+     * Stops secure ADB
      */
     private fun stopSecureAdb() {
         lifecycleScope.launch {
-            // UI'yi güncelle
+            // Update UI
             setButtonsEnabled(false)
             
             try {
@@ -431,10 +431,10 @@ class MainActivity : AppCompatActivity() {
                     updateUIState()
                     updateTerminalOutput(result.commands)
                     
-                    // Bağlantı izlemeyi durdur
+                    // Stop connection monitoring
                     connectionMonitor.stopMonitoring()
                     
-                    // Connection log ekle
+                    // Add connection log
                     val log = ConnectionLog(
                         timestamp = System.currentTimeMillis(),
                         ipAddress = "All",
@@ -444,7 +444,7 @@ class MainActivity : AppCompatActivity() {
                     )
                     prefsManager.addConnectionLog(log)
                     
-                    // Bildirim göster
+                    // Show notification
                     notificationHelper.showAdbStoppedNotification()
                     
                     Toast.makeText(
@@ -466,11 +466,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * UI durumunu günceller
+     * Updates UI state
      */
     private fun updateUIState() {
         if (isAdbActive) {
-            // Aktif durum - Kırmızı buton
+            // Active state - Red button
             binding.mainActionButton.apply {
                 text = getString(R.string.stop_secure_adb)
                 background = ContextCompat.getDrawable(
@@ -479,7 +479,7 @@ class MainActivity : AppCompatActivity() {
                 )
             }
 
-            // Durum metni
+            // Status text
             val ips = prefsManager.getAuthorizedIps()
             val networkInterface = prefsManager.getNetworkInterface()
             binding.statusText.apply {
@@ -494,7 +494,7 @@ class MainActivity : AppCompatActivity() {
                 ))
             }
         } else {
-            // Pasif durum - Yeşil buton
+            // Passive state - Green button
             binding.mainActionButton.apply {
                 text = getString(R.string.start_secure_adb)
                 background = ContextCompat.getDrawable(
@@ -503,7 +503,7 @@ class MainActivity : AppCompatActivity() {
                 )
             }
 
-            // Durum metni
+            // Status text
             binding.statusText.apply {
                 text = getString(R.string.status_inactive)
                 setTextColor(ContextCompat.getColor(
@@ -515,7 +515,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * Terminal çıktısını günceller
+     * Updates terminal output
      */
     private fun updateTerminalOutput(commands: List<String>) {
         val formattedOutput = rootExecutor.getFormattedCommands(commands)
@@ -523,7 +523,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * Butonları etkinleştirir/devre dışı bırakır
+     * Enables/disables buttons
      */
     private fun setButtonsEnabled(enabled: Boolean) {
         binding.mainActionButton.isEnabled = enabled
@@ -532,16 +532,16 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * Root uyarı bildirimi gösterir (artık uygulamayı kapatmıyor)
+     * Shows root warning notification (no longer closes app)
      */
     private fun showRootWarningNotification() {
         AlertDialog.Builder(this)
-            .setTitle("⚠️ Root Erişimi Gerekli")
-            .setMessage(getString(R.string.error_root_required) + "\n\nUygulamayı kullanabilmek için cihazınızın root erişimine sahip olması gerekir. Lütfen root izni verin.")
-            .setPositiveButton("Anladım") { dialog, _ ->
+            .setTitle("⚠️ Root Access Required")
+            .setMessage(getString(R.string.error_root_required) + "\n\nThis app requires root access to function. Please grant root permission.")
+            .setPositiveButton("OK") { dialog, _ ->
                 dialog.dismiss()
             }
-            .setNegativeButton("Çıkış") { dialog, _ ->
+            .setNegativeButton("Exit") { dialog, _ ->
                 dialog.dismiss()
                 finish()
             }
@@ -552,7 +552,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * Hata diyaloğunu gösterir
+     * Shows error dialog
      */
     private fun showErrorDialog(error: String) {
         AlertDialog.Builder(this)
@@ -584,19 +584,19 @@ class MainActivity : AppCompatActivity() {
     }
     
     /**
-     * Debug bölümünü aç/kapat
+     * Toggle debug section
      */
     private fun toggleDebugSection() {
         if (binding.debugSection.visibility == View.GONE) {
             binding.debugSection.visibility = View.VISIBLE
-            Toast.makeText(this, "🛠️ Debug menüsü açıldı", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "🛠️ Debug menu opened", Toast.LENGTH_SHORT).show()
         } else {
             binding.debugSection.visibility = View.GONE
         }
     }
     
     /**
-     * Bildirimleri test et
+     * Test notifications
      */
     private fun testNotifications() {
         // Test 1: ADB başlatıldı bildirimi
@@ -607,20 +607,20 @@ class MainActivity : AppCompatActivity() {
             notificationHelper.showConnectionAttemptNotification("100.64.1.1", true)
         }, 2000)
         
-        Toast.makeText(this, "🔔 Test bildirimleri gönderildi", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, "🔔 Test notifications sent", Toast.LENGTH_SHORT).show()
     }
     
     /**
-     * Bağlantı loglarını göster
+     * Show connection logs
      */
     private fun showConnectionLogs() {
         val logs = prefsManager.getConnectionLogs()
         
         if (logs.isEmpty()) {
             AlertDialog.Builder(this)
-                .setTitle("📝 Bağlantı Logları")
-                .setMessage("Henüz hiç log kaydı yok.")
-                .setPositiveButton("Tamam", null)
+                .setTitle("📝 Connection Logs")
+                .setMessage("No log records yet.")
+                .setPositiveButton("OK", null)
                 .show()
             return
         }
@@ -630,24 +630,24 @@ class MainActivity : AppCompatActivity() {
         }
         
         AlertDialog.Builder(this)
-            .setTitle("📝 Bağlantı Logları (Son 20)")
+            .setTitle("📝 Connection Logs (Son 20)")
             .setMessage(logText)
-            .setPositiveButton("Tamam", null)
-            .setNegativeButton("Kopyala") { _, _ ->
+            .setPositiveButton("OK", null)
+            .setNegativeButton("Copy") { _, _ ->
                 val clipboard = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
                 val clip = android.content.ClipData.newPlainText("Connection Logs", logText)
                 clipboard.setPrimaryClip(clip)
-                Toast.makeText(this, "Loglar kopyalandı", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Logs copied", Toast.LENGTH_SHORT).show()
             }
             .show()
     }
     
     /**
-     * Güvenlik duvarı kurallarını doğrula
+     * Verify firewall rules
      */
     private fun verifyFirewallRules() {
         if (!isAdbActive) {
-            Toast.makeText(this, "ADB aktif değil, kurallar kontrol edilemiyor", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "ADB is not active, cannot check rules", Toast.LENGTH_SHORT).show()
             return
         }
         
@@ -656,7 +656,7 @@ class MainActivity : AppCompatActivity() {
                 val ips = prefsManager.getAuthorizedIps()
                 val networkInterface = prefsManager.getNetworkInterface()
                 
-                // Mevcut kuralları al
+                // Get current rules
                 val result = rootExecutor.executeCommands(
                     listOf("iptables -S INPUT | grep \"dport 5555\"")
                 )
@@ -664,50 +664,50 @@ class MainActivity : AppCompatActivity() {
                 val rulesText = if (result.success && result.output.isNotEmpty()) {
                     result.output
                 } else {
-                    "Kural bulunamadı!"
+                    "Rule not found!"
                 }
                 
                 AlertDialog.Builder(this@MainActivity)
-                    .setTitle("🔒 iptables Kuralları")
+                    .setTitle("🔒 iptables Rules")
                     .setMessage("Beklenen:\n- ${ips.size} IP için ACCEPT\n- Interface: $networkInterface\n\nMevcut Kurallar:\n$rulesText")
-                    .setPositiveButton("Tamam", null)
+                    .setPositiveButton("OK", null)
                     .show()
             } catch (e: Exception) {
-                Toast.makeText(this@MainActivity, "Hata: ${e.message}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@MainActivity, "Error: ${e.message}", Toast.LENGTH_SHORT).show()
             }
         }
     }
     
     /**
-     * Bağlantı loglarını temizle
+     * Clear connection logs
      */
     private fun clearConnectionLogs() {
         AlertDialog.Builder(this)
-            .setTitle("⚠️ Logları Temizle")
-            .setMessage("Tüm bağlantı logları silinecek. Emin misiniz?")
-            .setPositiveButton("Evet") { _, _ ->
+            .setTitle("⚠️ Clear Logs")
+            .setMessage("All connection logs will be deleted. Are you sure?")
+            .setPositiveButton("Yes") { _, _ ->
                 prefsManager.clearConnectionLogs()
-                Toast.makeText(this, "🗑️ Loglar temizlendi", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "🗑️ Logs cleared", Toast.LENGTH_SHORT).show()
             }
-            .setNegativeButton("İptal", null)
+            .setNegativeButton("Cancel", null)
             .show()
     }
     
     /**
-     * Bağlantı değişikliklerini işle
+     * Process connection changes
      */
     private fun handleConnectionChange(ip: String, isConnected: Boolean) {
         if (isConnected) {
-            // Yeni bağlantı
+            // New connection
             AdbLogger.i("New ADB connection from: $ip")
             
-            // Yetkili IP mi kontrol et
+            // Check if authorized IP
             val authorizedIps = prefsManager.getAuthorizedIps()
             val isAuthorized = authorizedIps.any { authorizedIp ->
                 ip.startsWith(authorizedIp.substringBefore("/"))
             }
             
-            // Bildirim göster
+            // Show notification
             notificationHelper.showConnectionAttemptNotification(ip, isAuthorized)
             
             // Log ekle
@@ -719,7 +719,7 @@ class MainActivity : AppCompatActivity() {
                 else 
                     ConnectionLog.ConnectionAction.UNAUTHORIZED_ATTEMPT,
                 success = isAuthorized,
-                message = if (isAuthorized) "Bağlantı kabul edildi" else "Yetkisiz bağlantı girişimi"
+                message = if (isAuthorized) "Connection accepted" else "Unauthorized connection attempt"
             )
             prefsManager.addConnectionLog(log)
             
@@ -728,23 +728,23 @@ class MainActivity : AppCompatActivity() {
                 runOnUiThread {
                     Toast.makeText(
                         this,
-                        "⚠️ Yetkisiz bağlantı: $ip",
+                        "⚠️ Unauthorized connection: $ip",
                         Toast.LENGTH_LONG
                     ).show()
                 }
             }
         } else {
-            // Bağlantı koptu
+            // Connection lost
             AdbLogger.i("ADB connection closed: $ip")
         }
     }
     
     override fun onDestroy() {
         super.onDestroy()
-        // Bağlantı izlemeyi durdur
+        // Stop connection monitoring
         connectionMonitor.stopMonitoring()
-        // Uygulama kapatılırken hiçbir şey yapmıyoruz
-        // "Ayarla ve unut" prensibi
-        // Not: Bildirimler aktif kalacak (ADB çalışıyorsa)
+        // Do nothing when app is closing
+        // "Set and forget" principle
+        // Not: Notifications will remain active (ADB çalışıyorsa)
     }
 }

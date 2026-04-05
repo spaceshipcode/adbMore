@@ -118,7 +118,7 @@ class AdbConnectionMonitor(
                 if (state == "ESTABLISHED") {
                     val foreignAddress = parts[4]
                     
-                    // IP adresini çıkar (port'u kaldır)
+                    // IP addressni çıkar (port'u kaldır)
                     val ip = foreignAddress.substringBeforeLast(":")
                     
                     // Localhost değilse ekle
