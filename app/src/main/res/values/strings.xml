@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">adbMore</string>
+    <string name="subtitle">Secure ADB Connection Simulator</string>
+    <string name="authorized_ip_label">Authorized Computer IP Addresses</string>
+    <string name="ip_hint">100.142.156.196</string>
+    <string name="save_button">Save</string>
+    <string name="add_ip">Add IP</string>
+    <string name="delete_ip">Delete IP</string>
+    <string name="start_secure_adb">START SECURE ADB</string>
+    <string name="stop_secure_adb">STOP SECURE ADB</string>
+    <string name="network_interface_label">Network Interface</string>
+    <string name="interface_tailscale">Tailscale (tun0)</string>
+    <string name="interface_wifi">Wi-Fi (wlan0)</string>
+    <string name="interface_mobile">Mobile Data (rmnet_data0)</string>
+    <string name="no_interfaces_found">No network interfaces found</string>
+    <string name="status_inactive">Status: Passive.</string>
+    <string name="status_active">Status: Active! Accepting connections from %1$d authorized IP(s) on port 5555 via %2$s interface.</string>
+    <string name="status_active_single">Status: Active! Only accepting connections from %1$s on port 5555 via %2$s interface.</string>
+    <string name="no_ips_added">No IP addresses added yet</string>
+    <string name="ip_already_exists">This IP address is already in the list</string>
+    <string name="ip_added">IP address added: %1$s</string>
+    <string name="ip_removed">IP address removed</string>
+    <string name="confirm_delete_ip">Delete this IP address?</string>
+    <string name="confirm_delete_message">Are you sure you want to remove %1$s from authorized IPs?</string>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+    <string name="root_shell_simulation">Root Shell Simulation</string>
+    <string name="trigger_adb_service"># Trigger ADB Service</string>
+    <string name="configure_firewall"># Configure Firewall (iptables) - Clean up old rules</string>
+    <string name="wifi">Wi-Fi</string>
+    <string name="mobile_data">Mobile Data</string>
+    <string name="tailscale">tailscale0</string>
+    <string name="error_invalid_ip">Please enter a valid IP address</string>
+    <string name="error_root_required">Root access is required for this app</string>
+    <string name="error_root_denied">Root access denied</string>
+    <string name="success_started">Secure ADB started successfully</string>
+    <string name="success_stopped">Secure ADB stopped successfully</string>
+</resources>

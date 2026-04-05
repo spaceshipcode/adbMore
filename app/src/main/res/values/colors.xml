@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    
+    <!-- Dark Theme Colors -->
+    <color name="background_dark">#FF1A1D2E</color>
+    <color name="card_background">#FF252A3F</color>
+    <color name="text_primary">#FFFFFFFF</color>
+    <color name="text_secondary">#FFB0B3C1</color>
+    <color name="text_tertiary">#FF6B7280</color>
+    
+    <!-- Brand Colors -->
+    <color name="primary_green">#FF4ADE80</color>
+    <color name="primary_green_dark">#FF22C55E</color>
+    <color name="danger_red">#FFEF4444</color>
+    <color name="danger_red_dark">#FFDC2626</color>
+    
+    <!-- Status Colors -->
+    <color name="status_active">#FF4ADE80</color>
+    <color name="status_inactive">#FF6B7280</color>
+    
+    <!-- UI Elements -->
+    <color name="input_background">#FF1F2937</color>
+    <color name="button_background">#FF4B5563</color>
+    <color name="divider">#FF374151</color>
+    
+    <!-- Icon Colors -->
+    <color name="icon_tint">#FF9CA3AF</color>
+    <color name="shield_green">#FF4ADE80</color>
+</resources>
