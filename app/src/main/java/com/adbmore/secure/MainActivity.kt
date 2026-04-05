@@ -106,7 +106,7 @@ class MainActivity : AppCompatActivity() {
         val savedInterface = prefsManager.getNetworkInterface()
         var selectedId = -1
         
-        availableInterfaces.forEachIndexed { index, networkInterface ->
+        availableInterfaces.forEachIndexed { _, networkInterface ->
             val radioButton = RadioButton(this).apply {
                 id = View.generateViewId()
                 text = networkInterface.displayName
@@ -339,7 +339,7 @@ class MainActivity : AppCompatActivity() {
             setButtonsEnabled(false)
             
             try {
-                // Önce root kontrolü yap
+                // Check root access first
                 val hasRoot = rootExecutor.checkRootAccess()
                 if (!hasRoot) {
                     showRootWarningNotification()
@@ -565,7 +565,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * Bildirim iznini iste (Android 13+)
+     * Request notification permission (Android 13+)
      */
     private fun requestNotificationPermission() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -599,10 +599,10 @@ class MainActivity : AppCompatActivity() {
      * Test notifications
      */
     private fun testNotifications() {
-        // Test 1: ADB başlatıldı bildirimi
+        // Test 1: ADB started notification
         notificationHelper.showAdbStartedNotification(2, "tun0")
         
-        // 2 saniye sonra bağlantı bildirimi
+        // Connection notification after 2 seconds
         android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
             notificationHelper.showConnectionAttemptNotification("100.64.1.1", true)
         }, 2000)
@@ -630,7 +630,7 @@ class MainActivity : AppCompatActivity() {
         }
         
         AlertDialog.Builder(this)
-            .setTitle("📝 Connection Logs (Son 20)")
+            .setTitle("📝 Connection Logs (Last 20)")
             .setMessage(logText)
             .setPositiveButton("OK", null)
             .setNegativeButton("Copy") { _, _ ->
@@ -669,7 +669,7 @@ class MainActivity : AppCompatActivity() {
                 
                 AlertDialog.Builder(this@MainActivity)
                     .setTitle("🔒 iptables Rules")
-                    .setMessage("Beklenen:\n- ${ips.size} IP için ACCEPT\n- Interface: $networkInterface\n\nMevcut Kurallar:\n$rulesText")
+                    .setMessage("Expected:\n- ${ips.size} IP for ACCEPT\n- Interface: $networkInterface\n\nCurrent Rules:\n$rulesText")
                     .setPositiveButton("OK", null)
                     .show()
             } catch (e: Exception) {
@@ -710,7 +710,7 @@ class MainActivity : AppCompatActivity() {
             // Show notification
             notificationHelper.showConnectionAttemptNotification(ip, isAuthorized)
             
-            // Log ekle
+            // Add log
             val log = ConnectionLog(
                 timestamp = System.currentTimeMillis(),
                 ipAddress = ip,
@@ -723,7 +723,7 @@ class MainActivity : AppCompatActivity() {
             )
             prefsManager.addConnectionLog(log)
             
-            // Toast göster (sadece yetkisiz bağlantılarda)
+            // Show Toast (only for unauthorized connections)
             if (!isAuthorized) {
                 runOnUiThread {
                     Toast.makeText(
@@ -745,6 +745,6 @@ class MainActivity : AppCompatActivity() {
         connectionMonitor.stopMonitoring()
         // Do nothing when app is closing
         // "Set and forget" principle
-        // Not: Notifications will remain active (ADB çalışıyorsa)
+        // Note: Notifications will remain active (if ADB is running)
     }
 }
