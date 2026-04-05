@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">adbMore</string>
     <string name="subtitle">Secure ADB Connection</string>
-    <string name="authorized_ip_label">Authorized Computer IP Addresses</string>
+    <string name="authorized_ip_label">Authorized IP Addresses</string>
     <string name="ip_hint">100.142.156.196</string>
     <string name="save_button">Save</string>
     <string name="add_ip">Add IP</string>
@@ -25,7 +25,7 @@
     <string name="confirm_delete_message">Are you sure you want to remove %1$s from authorized IPs?</string>
     <string name="delete">Delete</string>
     <string name="cancel">Cancel</string>
-    <string name="root_shell_simulation">Root Shell Simulation</string>
+    <string name="root_shell_simulation">Root Shell</string>
     <string name="trigger_adb_service"># Trigger ADB Service</string>
     <string name="configure_firewall"># Configure Firewall (iptables) - Clean up old rules</string>
     <string name="wifi">Wi-Fi</string>

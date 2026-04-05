@@ -4,14 +4,14 @@ package com.adbmore.secure
  * NetworkInterface - Network interface bilgilerini tutan data class
  */
 data class NetworkInterface(
-    val name: String,           // Arayüz adı (örn: tun0, wlan0)
-    val displayName: String,    // Görünen ad (örn: Tailscale, Wi-Fi)
+    val name: String,           // Interface name (e.g. tun0, wlan0)
+    val displayName: String,    // Display name (e.g. Tailscale, Wi-Fi)
     val ipAddress: String?,     // IP address (varsa)
     val isUp: Boolean           // Aktif mi?
 ) {
     companion object {
         /**
-         * Arayüz tipini tahmin eder
+         * Guesses interface type
          */
         fun getInterfaceType(name: String): String {
             return when {
@@ -27,7 +27,7 @@ data class NetworkInterface(
         }
         
         /**
-         * Görünen ad oluşturur
+         * Creates display name
          */
         fun createDisplayName(name: String, type: String, ipAddress: String?): String {
             val ip = if (ipAddress != null && ipAddress.isNotEmpty()) {

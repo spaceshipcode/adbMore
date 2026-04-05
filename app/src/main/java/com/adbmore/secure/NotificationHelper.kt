@@ -10,14 +10,14 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 
 /**
- * NotificationHelper - Bildirim yönetimi
+ * NotificationHelper - Notification management
  */
 class NotificationHelper(private val context: Context) {
     
     companion object {
         private const val CHANNEL_ID = "adb_armor_channel"
         private const val CHANNEL_NAME = "adbMore Notifications"
-        private const val CHANNEL_DESCRIPTION = "ADB bağlantı durumu bildirimleri"
+        private const val CHANNEL_DESCRIPTION = "ADB connection status notifications"
         
         const val NOTIFICATION_ID_STATUS = 1
         const val NOTIFICATION_ID_CONNECTION = 2
@@ -29,7 +29,7 @@ class NotificationHelper(private val context: Context) {
     }
     
     /**
-     * Notification channelnı oluşturur (Android 8.0+)
+     * Creates notification channel (Android 8.0+)
      */
     private fun createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -44,7 +44,7 @@ class NotificationHelper(private val context: Context) {
     }
     
     /**
-     * ADB başlatıldı bildirimi
+     * ADB started notification
      */
     fun showAdbStartedNotification(ipCount: Int, networkInterface: String) {
         val intent = Intent(context, MainActivity::class.java)
@@ -57,8 +57,8 @@ class NotificationHelper(private val context: Context) {
         
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_shield)
-            .setContentTitle("🛡️ adbMore Aktif")
-            .setContentText("$ipCount IP addressnden bağlantı kabul ediliyor ($networkInterface)")
+            .setContentTitle("🛡️ adbMore Active")
+            .setContentText("$ipCount IP addresses accepting connections from ($networkInterface)")
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setContentIntent(pendingIntent)
             .setAutoCancel(false)
@@ -69,7 +69,7 @@ class NotificationHelper(private val context: Context) {
     }
     
     /**
-     * ADB durduruldu bildirimi
+     * ADB stopped notification
      */
     fun showAdbStoppedNotification() {
         val intent = Intent(context, MainActivity::class.java)
@@ -82,8 +82,8 @@ class NotificationHelper(private val context: Context) {
         
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_shield)
-            .setContentTitle("adbMore Stopuldu")
-            .setContentText("Secure ADB bağlantısı kapatıldı")
+            .setContentTitle("adbMore Stopped")
+            .setContentText("Secure ADB connection closed")
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)
@@ -91,14 +91,14 @@ class NotificationHelper(private val context: Context) {
         
         NotificationManagerCompat.from(context).notify(NOTIFICATION_ID_STATUS, notification)
         
-        // 3 saniye sonra bildirimi kaldır
+        // Remove notification after 3 seconds
         android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
             cancelStatusNotification()
         }, 3000)
     }
     
     /**
-     * Bağlantı girişimi bildirimi
+     * Connection attempt notification
      */
     fun showConnectionAttemptNotification(ipAddress: String, success: Boolean) {
         val intent = Intent(context, MainActivity::class.java)
@@ -109,9 +109,9 @@ class NotificationHelper(private val context: Context) {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         
-        val title = if (success) "✅ Bağlantı Kabul Edildi" else "⛔ Bağlantı Reddedildi"
+        val title = if (success) "✅ Connection Accepted" else "⛔ Connection Denied"
         val text = if (success) {
-            "IP: $ipAddress bağlandı"
+            "IP: $ipAddress connected"
         } else {
             "Unauthorized connection attempt: $ipAddress"
         }
@@ -129,7 +129,7 @@ class NotificationHelper(private val context: Context) {
     }
     
     /**
-     * Warning bildirimi
+     * Warning notification
      */
     fun showWarningNotification(title: String, message: String) {
         val intent = Intent(context, MainActivity::class.java)
@@ -153,14 +153,14 @@ class NotificationHelper(private val context: Context) {
     }
     
     /**
-     * Durum bildirimini kaldır
+     * Remove status notification
      */
     fun cancelStatusNotification() {
         NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID_STATUS)
     }
     
     /**
-     * Tüm bildirimleri kaldır
+     * Remove all notifications
      */
     fun cancelAllNotifications() {
         NotificationManagerCompat.from(context).cancelAll()

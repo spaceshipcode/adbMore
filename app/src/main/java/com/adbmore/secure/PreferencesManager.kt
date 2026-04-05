@@ -7,12 +7,12 @@ import androidx.security.crypto.MasterKey
 import org.json.JSONArray
 
 /**
- * PreferencesManager - Uygulama ayarlarını yöneten sınıf
+ * PreferencesManager - Class that manages application settings
  */
 class PreferencesManager(context: Context) {
 
     private val prefs: SharedPreferences = try {
-        // Şifreli SharedPreferences kullan
+        // Use Encrypted SharedPreferences
         val masterKey = MasterKey.Builder(context)
             .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
             .build()
@@ -25,29 +25,29 @@ class PreferencesManager(context: Context) {
             EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
         )
     } catch (e: Exception) {
-        // Fallback: Normal SharedPreferences (eski cihazlar için)
-        AdbLogger.w("EncryptedSharedPreferences başarısız, normal SharedPreferences kullanılıyor")
+        // Fallback: Normal SharedPreferences (for old devices)
+        AdbLogger.w("EncryptedSharedPreferences failed, using normal SharedPreferences")
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     }
 
     companion object {
         private const val PREFS_NAME = "adb_armor_secure_prefs"
-        private const val KEY_AUTHORIZED_IP = "authorized_ip"  // Legacy - tek IP için
-        private const val KEY_AUTHORIZED_IPS = "authorized_ips"  // Yeni - çoklu IP için
+        private const val KEY_AUTHORIZED_IP = "authorized_ip"  // Legacy - for single IP
+        private const val KEY_AUTHORIZED_IPS = "authorized_ips"  // New - for multiple IPs
         private const val KEY_IS_ACTIVE = "is_active"
         private const val KEY_NETWORK_INTERFACE = "network_interface"
         private const val KEY_CONNECTION_LOGS = "connection_logs"
         private const val KEY_DEBUG_MODE = "debug_mode"
-        private const val MAX_LOGS = 100  // Maksimum log sayısı
+        private const val MAX_LOGS = 100  // Maximum log count
         
-        // Network interface sabitleri
+        // Network interface constants
         const val INTERFACE_TAILSCALE = "tun0"
         const val INTERFACE_WIFI = "wlan0"
         const val INTERFACE_MOBILE = "rmnet_data0"
     }
 
     /**
-     * İzin verilen IP adreslerini kaydeder
+     * Saves authorized IP addresses
      */
     fun saveAuthorizedIps(ips: List<String>) {
         val jsonArray = JSONArray(ips)
@@ -55,12 +55,12 @@ class PreferencesManager(context: Context) {
     }
 
     /**
-     * Kaydedilmiş IP adreslerini getirir
+     * Gets saved IP addresses
      */
     fun getAuthorizedIps(): List<String> {
         val jsonString = prefs.getString(KEY_AUTHORIZED_IPS, null)
         
-        // Eğer yeni format varsa onu kullan
+        // Use new format if it exists
         if (jsonString != null) {
             return try {
                 val jsonArray = JSONArray(jsonString)
@@ -70,7 +70,7 @@ class PreferencesManager(context: Context) {
             }
         }
         
-        // Backward compatibility - eski tek IP formatını kontrol et
+        // Backward compatibility - check old single IP format
         val legacyIp = prefs.getString(KEY_AUTHORIZED_IP, "")
         return if (!legacyIp.isNullOrEmpty()) {
             listOf(legacyIp)
@@ -80,13 +80,13 @@ class PreferencesManager(context: Context) {
     }
 
     /**
-     * Yeni IP address ekler
+     * Adds new IP address
      */
     fun addAuthorizedIp(ip: String): Boolean {
         if (!isValidIp(ip)) return false
         
         val currentIps = getAuthorizedIps().toMutableList()
-        if (currentIps.contains(ip)) return false  // Zaten var
+        if (currentIps.contains(ip)) return false  // Already exists
         
         currentIps.add(ip)
         saveAuthorizedIps(currentIps)
@@ -94,7 +94,7 @@ class PreferencesManager(context: Context) {
     }
 
     /**
-     * IP addressni siler
+     * Deletes IP address
      */
     fun removeAuthorizedIp(ip: String) {
         val currentIps = getAuthorizedIps().toMutableList()
@@ -119,14 +119,14 @@ class PreferencesManager(context: Context) {
     }
 
     /**
-     * ADB'nin aktif durumunu kaydeder
+     * Saves ADB's active status
      */
     fun setAdbActive(isActive: Boolean) {
         prefs.edit().putBoolean(KEY_IS_ACTIVE, isActive).apply()
     }
 
     /**
-     * ADB'nin aktif durumunu getirir
+     * Gets ADB's active status
      */
     fun isAdbActive(): Boolean {
         return prefs.getBoolean(KEY_IS_ACTIVE, false)
@@ -203,7 +203,7 @@ class PreferencesManager(context: Context) {
     // ===== Debug Mode =====
     
     /**
-     * Debug modunu ayarlar
+     * Sets debug mode
      */
     fun setDebugMode(enabled: Boolean) {
         prefs.edit().putBoolean(KEY_DEBUG_MODE, enabled).apply()
@@ -211,7 +211,7 @@ class PreferencesManager(context: Context) {
     }
     
     /**
-     * Debug modunu getirir
+     * Gets debug mode
      */
     fun isDebugMode(): Boolean {
         return prefs.getBoolean(KEY_DEBUG_MODE, false)

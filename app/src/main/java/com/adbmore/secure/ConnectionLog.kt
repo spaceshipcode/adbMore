@@ -4,7 +4,7 @@ import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 
 /**
- * ConnectionLog - Bağlantı geçmişi kaydı
+ * ConnectionLog - Connection history record
  */
 data class ConnectionLog(
     val timestamp: Long,
@@ -26,7 +26,7 @@ data class ConnectionLog(
         private val gson = Gson()
         
         /**
-         * JSON'dan log listesine dönüştür
+         * Convert log list from JSON
          */
         fun fromJson(json: String): List<ConnectionLog> {
             return try {
@@ -38,14 +38,14 @@ data class ConnectionLog(
         }
         
         /**
-         * Log listesini JSON'a dönüştür
+         * Convert log list to JSON
          */
         fun toJson(logs: List<ConnectionLog>): String {
             return gson.toJson(logs)
         }
         
         /**
-         * Okunabilir zaman formatı
+         * Readable time format
          */
         fun formatTimestamp(timestamp: Long): String {
             val sdf = java.text.SimpleDateFormat("dd/MM/yyyy HH:mm:ss", java.util.Locale.getDefault())
@@ -53,22 +53,22 @@ data class ConnectionLog(
         }
         
         /**
-         * Action'ı Türkçe açıklamaya çevir
+         * Translate action to English description
          */
         fun getActionDescription(action: ConnectionAction): String {
             return when (action) {
-                ConnectionAction.ADB_STARTED -> "ADB Startıldı"
-                ConnectionAction.ADB_STOPPED -> "ADB Stopuldu"
-                ConnectionAction.CONNECTION_ATTEMPT -> "Bağlantı Girişimi"
-                ConnectionAction.UNAUTHORIZED_ATTEMPT -> "Yetkisiz Bağlantı Girişimi"
-                ConnectionAction.FIREWALL_RULE_APPLIED -> "Güvenlik Duvarı Kuralı Uygulandı"
-                ConnectionAction.FIREWALL_RULE_REMOVED -> "Güvenlik Duvarı Kuralı Kaldırıldı"
+                ConnectionAction.ADB_STARTED -> "ADB Started"
+                ConnectionAction.ADB_STOPPED -> "ADB Stopped"
+                ConnectionAction.CONNECTION_ATTEMPT -> "Connection Attempt"
+                ConnectionAction.UNAUTHORIZED_ATTEMPT -> "Unauthorized Connection Attempt"
+                ConnectionAction.FIREWALL_RULE_APPLIED -> "Firewall Rule Applied"
+                ConnectionAction.FIREWALL_RULE_REMOVED -> "Firewall Rule Removed"
             }
         }
     }
     
     /**
-     * Log kaydını okunabilir formata çevir
+     * Format log record to readable format
      */
     fun toReadableString(): String {
         val time = formatTimestamp(timestamp)

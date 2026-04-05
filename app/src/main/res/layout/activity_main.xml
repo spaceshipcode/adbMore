@@ -296,7 +296,7 @@
                             android:layout_marginStart="8dp"
                             android:layout_weight="1"
                             android:background="@drawable/bg_button_save"
-                            android:text="Logları Gör"
+                            android:text="View Logs"
                             android:textColor="@color/text_primary"
                             android:textSize="12sp" />
                     </LinearLayout>
@@ -313,7 +313,7 @@
                             android:layout_height="48dp"
                             android:layout_weight="1"
                             android:background="@drawable/bg_button_save"
-                            android:text="Kuralları Doğrula"
+                            android:text="Verify Rules"
                             android:textColor="@color/text_primary"
                             android:textSize="12sp" />
                         
@@ -324,7 +324,7 @@
                             android:layout_marginStart="8dp"
                             android:layout_weight="1"
                             android:background="@drawable/bg_button_red"
-                            android:text="Logları Temizle"
+                            android:text="Clear Logs"
                             android:textColor="@color/white"
                             android:textSize="12sp" />
                     </LinearLayout>

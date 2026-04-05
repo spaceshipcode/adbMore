@@ -263,13 +263,13 @@ class RootCommandExecutor {
             // INPUT chain cleanup
             commands.add("iptables -S INPUT | grep \"dport $ADB_PORT\" | sed 's/-A/-D/' | xargs -r -L1 iptables 2>/dev/null || true")
             
-            // OUTPUT chain temizliği
+            // OUTPUT chain cleanup
             commands.add("iptables -S OUTPUT | grep \"dport $ADB_PORT\" | sed 's/-A/-D/' | xargs -r -L1 iptables 2>/dev/null || true")
             
-            // FORWARD chain temizliği
+            // FORWARD chain cleanup
             commands.add("iptables -S FORWARD | grep \"dport $ADB_PORT\" | sed 's/-A/-D/' | xargs -r -L1 iptables 2>/dev/null || true")
             
-            // NAT table temizliği
+            // NAT table cleanup
             commands.add("iptables -t nat -S PREROUTING | grep \"dport $ADB_PORT\" | sed 's/-A/-D/' | xargs -r -L1 iptables -t nat 2>/dev/null || true")
             commands.add("iptables -t nat -S POSTROUTING | grep \"dport $ADB_PORT\" | sed 's/-A/-D/' | xargs -r -L1 iptables -t nat 2>/dev/null || true")
             

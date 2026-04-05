@@ -10,7 +10,7 @@ object AdbLogger {
     private var isDebugMode = false
     
     /**
-     * Debug modunu aç/kapat
+     * Toggle debug mode
      */
     fun setDebugMode(enabled: Boolean) {
         isDebugMode = enabled
@@ -59,7 +59,7 @@ object AdbLogger {
     }
     
     /**
-     * Güvenlik duvarı logu
+     * Firewall log
      */
     fun logFirewall(action: String, details: String) {
         i("[FIREWALL] $action: $details", "$TAG-Firewall")

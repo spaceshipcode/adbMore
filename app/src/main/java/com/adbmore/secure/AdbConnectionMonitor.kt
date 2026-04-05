@@ -6,7 +6,7 @@ import java.io.BufferedReader
 import java.io.InputStreamReader
 
 /**
- * ADB bağlantılarını izleyen servis
+ * Service that monitors ADB connections
  */
 class AdbConnectionMonitor(
     private val context: Context,
@@ -18,11 +18,11 @@ class AdbConnectionMonitor(
     
     companion object {
         private const val TAG = "adbMoreApp-Monitor"
-        private const val CHECK_INTERVAL = 3000L // 3 saniye
+        private const val CHECK_INTERVAL = 3000L // 3 seconds
     }
     
     /**
-     * İzlemeyi başlat
+     * Start monitoring
      */
     fun startMonitoring() {
         if (isMonitoring) {
@@ -47,7 +47,7 @@ class AdbConnectionMonitor(
     }
     
     /**
-     * İzlemeyi durdur
+     * Stop monitoring
      */
     fun stopMonitoring() {
         AdbLogger.i("Stopping ADB connection monitor")
@@ -58,11 +58,11 @@ class AdbConnectionMonitor(
     }
     
     /**
-     * Aktif bağlantıları kontrol et
+     * Check for active connections
      */
     private suspend fun checkConnections() = withContext(Dispatchers.IO) {
         try {
-            // ADB bağlantılarını listele
+            // List ADB connections
             val process = Runtime.getRuntime().exec(arrayOf("sh", "-c", "netstat -tn | grep ':5555'"))
             val reader = BufferedReader(InputStreamReader(process.inputStream))
             
@@ -76,7 +76,7 @@ class AdbConnectionMonitor(
             reader.close()
             process.waitFor()
             
-            // Yeni bağlantıları tespit et
+            // Detect new connections
             val newConnections = currentConnections - knownConnections
             newConnections.forEach { ip ->
                 AdbLogger.i("New connection detected: $ip")
@@ -85,7 +85,7 @@ class AdbConnectionMonitor(
                 }
             }
             
-            // Kopan bağlantıları tespit et
+            // Detect disconnected connections
             val disconnected = knownConnections - currentConnections
             disconnected.forEach { ip ->
                 AdbLogger.i("Connection closed: $ip")
@@ -94,7 +94,7 @@ class AdbConnectionMonitor(
                 }
             }
             
-            // Bilinen bağlantıları güncelle
+            // Update known connections
             knownConnections.clear()
             knownConnections.addAll(currentConnections)
             
@@ -104,24 +104,24 @@ class AdbConnectionMonitor(
     }
     
     /**
-     * netstat satırını parse et
+     * Parse netstat line
      */
     private fun parseLine(line: String, connections: MutableSet<String>) {
         try {
-            // netstat çıktısı: tcp 0 0 10.0.2.15:5555 100.97.166.98:12345 ESTABLISHED
+            // netstat output: tcp 0 0 10.0.2.15:5555 100.97.166.98:12345 ESTABLISHED
             val parts = line.trim().split("\\s+".toRegex())
             
             if (parts.size >= 5) {
                 val state = parts.last()
                 
-                // Sadece ESTABLISHED bağlantıları
+                // Only ESTABLISHED connections
                 if (state == "ESTABLISHED") {
                     val foreignAddress = parts[4]
                     
-                    // IP addressni çıkar (port'u kaldır)
+                    // Extract IP address (remove port)
                     val ip = foreignAddress.substringBeforeLast(":")
                     
-                    // Localhost değilse ekle
+                    // Add if not localhost
                     if (!ip.startsWith("127.") && !ip.startsWith("::1")) {
                         connections.add(ip)
                         AdbLogger.d("Active connection: $ip")
@@ -134,7 +134,7 @@ class AdbConnectionMonitor(
     }
     
     /**
-     * İzleme durumunu kontrol et
+     * Check monitoring status
      */
     fun isMonitoring(): Boolean = isMonitoring
 }

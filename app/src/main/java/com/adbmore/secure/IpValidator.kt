@@ -5,11 +5,11 @@ import java.net.Inet6Address
 import java.net.InetAddress
 
 /**
- * IpValidator - Gelişmiş IP address validasyonu
+ * IpValidator - Advanced IP address validation
  */
 object IpValidator {
     
-    // Invalid IP adresleri
+    // Invalid IP addresses
     private val INVALID_IPS = setOf(
         "0.0.0.0",
         "255.255.255.255",
@@ -17,20 +17,20 @@ object IpValidator {
     )
     
     /**
-     * IPv4 adresini doğrular
+     * Validates IPv4 address
      */
     fun isValidIpv4(ip: String): Boolean {
         if (ip.isEmpty() || ip in INVALID_IPS) return false
         
-        // Temel format kontrolü
+        // Basic format check
         val parts = ip.split(".")
         if (parts.size != 4) return false
         
-        // Her parçayı kontrol et
+        // Check each part
         return parts.all { part ->
             try {
                 val num = part.toInt()
-                num in 0..255 && part == num.toString() // "01" gibi leading zero'ları engelle
+                num in 0..255 && part == num.toString() // Block leading zeros like "01"
             } catch (e: NumberFormatException) {
                 false
             }
@@ -38,7 +38,7 @@ object IpValidator {
     }
     
     /**
-     * IPv6 adresini doğrular
+     * Validates IPv6 address
      */
     fun isValidIpv6(ip: String): Boolean {
         return try {
@@ -50,7 +50,7 @@ object IpValidator {
     }
     
     /**
-     * CIDR notasyonunu doğrular (örn: 192.168.1.0/24)
+     * Validates CIDR notation (e.g. 192.168.1.0/24)
      */
     fun isValidCidr(cidr: String): Boolean {
         if (!cidr.contains("/")) return false
@@ -75,14 +75,14 @@ object IpValidator {
     }
     
     /**
-     * Herhangi bir geçerli IP formatını doğrular
+     * Validates any valid IP format
      */
     fun isValidIp(ip: String): Boolean {
         return isValidIpv4(ip) || isValidIpv6(ip) || isValidCidr(ip)
     }
     
     /**
-     * Özel IP aralığını kontrol eder (RFC 1918)
+     * Checks private IP range (RFC 1918)
      */
     fun isPrivateIp(ip: String): Boolean {
         if (!isValidIpv4(ip)) return false
@@ -103,7 +103,7 @@ object IpValidator {
     }
     
     /**
-     * Tailscale IP aralığını kontrol eder (100.64.0.0/10)
+     * Checks Tailscale IP range (100.64.0.0/10)
      */
     fun isTailscaleIp(ip: String): Boolean {
         if (!isValidIpv4(ip)) return false
@@ -115,7 +115,7 @@ object IpValidator {
     }
     
     /**
-     * IP addressni normalize eder (leading zero'ları kaldırır)
+     * Normalizes IP address (removes leading zeros)
      */
     fun normalizeIp(ip: String): String {
         if (!isValidIpv4(ip)) return ip
@@ -126,7 +126,7 @@ object IpValidator {
     }
     
     /**
-     * IP address hakkında detaylı bilgi verir
+     * Provides detailed information about IP address
      */
     fun getIpInfo(ip: String): IpInfo {
         return IpInfo(
@@ -153,11 +153,11 @@ object IpValidator {
             return when {
                 !isValid -> "Invalid IP address"
                 isTailscale -> "Tailscale VPN IP address"
-                isPrivate -> "Özel ağ IP address"
-                isCidr -> "CIDR notasyonu"
-                isIpv6 -> "IPv6 adresi"
-                isIpv4 -> "IPv4 adresi"
-                else -> "Bilinmeyen format"
+                isPrivate -> "Private network IP address"
+                isCidr -> "CIDR notation"
+                isIpv6 -> "IPv6 address"
+                isIpv4 -> "IPv4 address"
+                else -> "Unknown format"
             }
         }
     }

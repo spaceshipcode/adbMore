@@ -8,7 +8,7 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 
 /**
- * IP adresleri listesi için RecyclerView adapter
+ * RecyclerView adapter for IP address list
  */
 class IpAddressAdapter(
     private val onDeleteClick: (String) -> Unit
