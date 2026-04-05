@@ -203,16 +203,23 @@
                         android:fontFamily="monospace"
                         android:importantForAutofill="no" />
 
-                    <Button
+                    <com.google.android.material.button.MaterialButton
                         android:id="@+id/addIpButton"
                         android:layout_width="56dp"
                         android:layout_height="56dp"
                         android:layout_marginStart="12dp"
-                        android:background="@drawable/bg_button_save"
-                        android:drawableStart="@drawable/ic_add"
-                        android:paddingStart="16dp"
-                        android:paddingEnd="16dp"
-                        android:contentDescription="@string/add_ip" />
+                        android:padding="0dp"
+                        android:insetLeft="0dp"
+                        android:insetRight="0dp"
+                        android:insetTop="0dp"
+                        android:insetBottom="0dp"
+                        app:icon="@drawable/ic_save"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp"
+                        app:iconSize="28dp"
+                        app:backgroundTint="@color/primary_green"
+                        app:cornerRadius="12dp"
+                        android:contentDescription="@string/save_button" />
                 </LinearLayout>
 
                 <!-- IP List -->
